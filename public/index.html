@@ -1,0 +1,1819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MailWarm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0e0f11;
+  --bg1:#13151a;
+  --bg2:#1a1d24;
+  --bg3:#22262f;
+  --bg4:#2a2f3a;
+  --border:#2e3340;
+  --border2:#3a404e;
+  --text:#e8eaf0;
+  --text2:#9ba3b5;
+  --text3:#6b7280;
+  --accent:#4ade80;
+  --accent2:#22c55e;
+  --accent3:#16a34a;
+  --accent-dim:rgba(74,222,128,0.12);
+  --accent-glow:rgba(74,222,128,0.25);
+  --red:#f87171;
+  --red-dim:rgba(248,113,113,0.12);
+  --amber:#fbbf24;
+  --amber-dim:rgba(251,191,36,0.12);
+  --blue:#60a5fa;
+  --blue-dim:rgba(96,165,250,0.12);
+  --purple:#a78bfa;
+  --radius:10px;
+  --radius-sm:6px;
+  --shadow:0 4px 24px rgba(0,0,0,0.4);
+  --transition:0.18s ease;
+}
+html,body{height:100%;overflow:auto}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh}
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:99px}
+/* ===== SIDEBAR ===== */
+#sidebar{
+  width:220px;flex-shrink:0;background:var(--bg1);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;padding:0;position:sticky;top:0;height:100vh;z-index:10;
+}
+.sidebar-logo{
+  padding:22px 20px 16px;display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid var(--border);
+}
+.sidebar-logo .logo-icon{
+  width:32px;height:32px;background:var(--accent);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.sidebar-logo .logo-icon svg{width:18px;height:18px;fill:#0e0f11}
+.sidebar-logo span{font-weight:700;font-size:17px;letter-spacing:-0.3px;color:var(--text)}
+.sidebar-nav{flex:1;padding:12px 10px;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--radius-sm);
+  cursor:pointer;transition:all var(--transition);color:var(--text2);font-size:13.5px;font-weight:500;
+  position:relative;user-select:none;
+}
+.nav-item:hover{background:var(--bg2);color:var(--text)}
+.nav-item.active{background:var(--accent-dim);color:var(--accent)}
+.nav-item svg{width:16px;height:16px;flex-shrink:0;opacity:0.8}
+.nav-item.active svg{opacity:1}
+.nav-badge{
+  margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;
+  padding:1px 6px;border-radius:99px;min-width:18px;text-align:center;
+}
+.nav-badge.amber{background:var(--amber);color:#000}
+.sidebar-footer{
+  padding:14px 14px 18px;border-top:1px solid var(--border);
+}
+.warmup-mini{margin-bottom:10px}
+.warmup-mini-label{font-size:11px;color:var(--text3);margin-bottom:5px;display:flex;justify-content:space-between}
+.warmup-mini-bar{height:4px;background:var(--bg3);border-radius:99px;overflow:hidden}
+.warmup-mini-fill{height:100%;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:99px;transition:width 0.5s ease}
+.account-mini{font-size:11px;color:var(--text3);display:flex;justify-content:space-between}
+.account-mini span:last-child{color:var(--accent);font-weight:600}
+/* ===== MAIN ===== */
+#main{flex:1;display:flex;flex-direction:column;overflow:visible;background:var(--bg)}
+.page-header{
+  padding:20px 28px 16px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+}
+.page-header h1{font-size:20px;font-weight:700;letter-spacing:-0.4px}
+.page-header .subtitle{font-size:13px;color:var(--text3);margin-top:2px}
+.page-content{flex:1;padding:24px 28px;overflow:visible}
+/* ===== PAGES ===== */
+.page{display:none;animation:slideIn 0.2s ease}
+.page.active{display:block}
+@keyframes slideIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+/* ===== CARDS ===== */
+.card{
+  background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px;margin-bottom:16px;
+}
+.card-title{font-size:13px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:0.6px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+/* ===== METRIC CARDS ===== */
+.metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.metric-card{
+  background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius);
+  padding:18px 20px;cursor:default;transition:border-color var(--transition);
+}
+.metric-card:hover{border-color:var(--border2)}
+.metric-label{font-size:11.5px;color:var(--text3);margin-bottom:8px;font-weight:500;text-transform:uppercase;letter-spacing:0.5px}
+.metric-value{font-size:28px;font-weight:700;letter-spacing:-1px;line-height:1}
+.metric-sub{font-size:11.5px;color:var(--text3);margin-top:6px}
+.metric-green .metric-value{color:var(--accent)}
+.metric-blue .metric-value{color:var(--blue)}
+.metric-amber .metric-value{color:var(--amber)}
+.metric-red .metric-value{color:var(--red)}
+/* ===== BUTTONS ===== */
+.btn{
+  display:inline-flex;align-items:center;gap:7px;padding:8px 16px;border-radius:var(--radius-sm);
+  font-size:13.5px;font-weight:600;cursor:pointer;transition:all var(--transition);border:none;
+  font-family:'DM Sans',sans-serif;white-space:nowrap;
+}
+.btn-primary{background:var(--accent);color:#0a0a0a}
+.btn-primary:hover{background:var(--accent2);transform:translateY(-1px)}
+.btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--bg2);color:var(--text);border-color:var(--border2)}
+.btn-danger{background:var(--red-dim);color:var(--red);border:1px solid rgba(248,113,113,0.2)}
+.btn-danger:hover{background:rgba(248,113,113,0.2)}
+.btn-sm{padding:5px 11px;font-size:12px}
+.btn:disabled{opacity:0.4;cursor:not-allowed;transform:none!important}
+.btn svg{width:14px;height:14px}
+/* ===== INPUTS ===== */
+.form-group{margin-bottom:16px}
+.form-label{display:block;font-size:12.5px;font-weight:600;color:var(--text2);margin-bottom:6px;letter-spacing:0.2px}
+.form-input,.form-select,.form-textarea{
+  width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:9px 12px;font-size:13.5px;color:var(--text);font-family:'DM Sans',sans-serif;
+  transition:border-color var(--transition);outline:none;
+}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+.form-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%236b7280' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14L2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.form-textarea{resize:vertical;min-height:80px}
+/* ===== TAG INPUT ===== */
+.tag-input-wrap{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:6px 8px;display:flex;flex-wrap:wrap;gap:5px;min-height:44px;cursor:text;
+  transition:border-color var(--transition);
+}
+.tag-input-wrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+.tag-chip{
+  background:var(--accent-dim);color:var(--accent);font-size:12px;font-family:'DM Mono',monospace;
+  padding:3px 8px;border-radius:4px;display:flex;align-items:center;gap:5px;
+}
+.tag-chip-remove{cursor:pointer;opacity:0.6;line-height:1;font-size:14px}
+.tag-chip-remove:hover{opacity:1}
+.tag-input-field{
+  background:transparent;border:none;outline:none;font-size:13px;font-family:'DM Mono',monospace;
+  color:var(--text);min-width:160px;flex:1;padding:2px 4px;
+}
+/* ===== RICH EDITOR ===== */
+.editor-toolbar{
+  display:flex;align-items:center;gap:2px;padding:8px 10px;
+  background:var(--bg2);border:1px solid var(--border);border-bottom:none;
+  border-radius:var(--radius-sm) var(--radius-sm) 0 0;flex-wrap:wrap;
+}
+.editor-btn{
+  width:30px;height:28px;display:flex;align-items:center;justify-content:center;
+  background:transparent;border:none;cursor:pointer;border-radius:4px;color:var(--text2);
+  transition:all var(--transition);font-size:13px;font-weight:600;font-family:'DM Sans',sans-serif;
+}
+.editor-btn:hover{background:var(--bg3);color:var(--text)}
+.editor-btn.active{background:var(--accent-dim);color:var(--accent)}
+.editor-sep{width:1px;height:20px;background:var(--border);margin:0 4px}
+.editor-select{
+  background:var(--bg3);border:1px solid var(--border);border-radius:4px;
+  color:var(--text);font-size:12px;padding:2px 6px;outline:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;height:28px;
+}
+.editor-body{
+  background:var(--bg2);border:1px solid var(--border);border-radius:0 0 var(--radius-sm) var(--radius-sm);
+  min-height:220px;padding:14px 16px;outline:none;font-size:14px;line-height:1.7;
+  color:var(--text);overflow-y:auto;
+}
+.editor-body:focus{border-color:var(--accent)}
+.editor-body[contenteditable]:empty:before{content:attr(data-placeholder);color:var(--text3);pointer-events:none}
+.word-counter{font-size:11.5px;margin-top:6px;display:flex;align-items:center;gap:8px}
+.word-bar{flex:1;height:3px;background:var(--bg3);border-radius:99px;overflow:hidden}
+.word-bar-fill{height:100%;border-radius:99px;transition:width 0.2s,background 0.2s}
+/* ===== ACCOUNT CARDS ===== */
+.accounts-list{display:flex;flex-direction:column;gap:8px}
+.account-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:12px 14px;display:flex;align-items:center;gap:12px;transition:border-color var(--transition);
+}
+.account-card:hover{border-color:var(--border2)}
+.account-avatar{
+  width:36px;height:36px;border-radius:8px;background:var(--bg3);
+  display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;font-weight:700;
+}
+.account-info{flex:1;min-width:0}
+.account-name{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.account-email{font-size:12px;color:var(--text3);font-family:'DM Mono',monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.account-status{display:flex;align-items:center;gap:5px;font-size:11.5px;margin-top:3px}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--text3);flex-shrink:0}
+.status-dot.green{background:var(--accent)}
+.status-dot.red{background:var(--red)}
+.status-dot.amber{background:var(--amber)}
+.account-actions{display:flex;gap:5px}
+/* ===== MODAL ===== */
+.modal-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;
+  z-index:1000;backdrop-filter:blur(4px);animation:fadeIn 0.15s ease;
+}
+.modal-overlay.hidden{display:none}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{
+  background:var(--bg1);border:1px solid var(--border);border-radius:14px;
+  padding:28px;width:480px;max-width:calc(100vw - 40px);max-height:calc(100vh - 80px);
+  overflow-y:auto;box-shadow:var(--shadow);animation:modalIn 0.2s ease;
+}
+@keyframes modalIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+.modal-title{font-size:17px;font-weight:700;margin-bottom:6px}
+.modal-sub{font-size:13px;color:var(--text3);margin-bottom:22px}
+.modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:24px}
+/* ===== TABLE ===== */
+.data-table{width:100%;border-collapse:collapse}
+.data-table th{
+  font-size:11px;text-transform:uppercase;letter-spacing:0.6px;color:var(--text3);
+  padding:8px 12px;border-bottom:1px solid var(--border);text-align:left;font-weight:600;
+}
+.data-table td{padding:10px 12px;border-bottom:1px solid var(--border);font-size:13.5px;vertical-align:middle}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:var(--bg2)}
+.data-table .mono{font-family:'DM Mono',monospace;font-size:12.5px}
+/* ===== STATUS BADGES ===== */
+.badge{
+  display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;
+  font-size:11.5px;font-weight:600;white-space:nowrap;
+}
+.badge-green{background:var(--accent-dim);color:var(--accent)}
+.badge-red{background:var(--red-dim);color:var(--red)}
+.badge-amber{background:var(--amber-dim);color:var(--amber)}
+.badge-blue{background:var(--blue-dim);color:var(--blue)}
+.badge-gray{background:var(--bg3);color:var(--text3)}
+/* ===== WARMUP GRID ===== */
+.warmup-grid{display:grid;grid-template-columns:repeat(30,1fr);gap:3px;margin-top:12px}
+.warmup-day{
+  aspect-ratio:1;border-radius:2px;background:var(--bg3);cursor:default;
+  transition:transform var(--transition);
+}
+.warmup-day:hover{transform:scale(1.2)}
+.warmup-day.sent{background:var(--accent)}
+.warmup-day.partial{background:var(--accent3)}
+.warmup-day.today{background:var(--accent);box-shadow:0 0 0 2px rgba(74,222,128,0.5)}
+.warmup-day.future{background:var(--bg3);opacity:0.4}
+/* ===== PROGRESS ===== */
+.progress-bar{height:6px;background:var(--bg3);border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width 0.5s ease}
+/* ===== TOGGLE ===== */
+.toggle-wrap{display:flex;gap:0;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;background:var(--bg2)}
+.toggle-btn{
+  flex:1;padding:8px 16px;font-size:13px;font-weight:600;cursor:pointer;
+  background:transparent;border:none;color:var(--text3);transition:all var(--transition);
+  font-family:'DM Sans',sans-serif;
+}
+.toggle-btn.active{background:var(--bg3);color:var(--text)}
+/* ===== CHECKBOX ===== */
+.checkbox-label{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13.5px;padding:4px 0}
+.checkbox-label input[type=checkbox]{
+  width:16px;height:16px;accent-color:var(--accent);cursor:pointer;flex-shrink:0;
+}
+/* ===== ALERTS ===== */
+.alert{
+  padding:12px 14px;border-radius:var(--radius-sm);font-size:13px;display:flex;align-items:flex-start;gap:10px;
+  margin-bottom:12px;
+}
+.alert svg{width:15px;height:15px;flex-shrink:0;margin-top:1px}
+.alert-green{background:var(--accent-dim);color:var(--accent);border:1px solid rgba(74,222,128,0.2)}
+.alert-red{background:var(--red-dim);color:var(--red);border:1px solid rgba(248,113,113,0.2)}
+.alert-amber{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(251,191,36,0.2)}
+.alert-blue{background:var(--blue-dim);color:var(--blue);border:1px solid rgba(96,165,250,0.2)}
+/* ===== SEARCH BAR ===== */
+.search-wrap{position:relative;display:inline-block}
+.search-wrap svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:14px;height:14px;color:var(--text3);pointer-events:none}
+.search-input{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 12px 8px 32px;font-size:13px;color:var(--text);outline:none;font-family:'DM Sans',sans-serif;transition:border-color var(--transition)}
+.search-input:focus{border-color:var(--accent)}
+/* ===== OUTBOX DETAIL ===== */
+.outbox-detail{
+  background:var(--bg2);border-top:1px solid var(--border);
+  padding:12px 14px;font-size:12.5px;color:var(--text2);
+}
+.outbox-detail table{width:100%;border-collapse:collapse}
+.outbox-detail td{padding:3px 0;vertical-align:top}
+.outbox-detail td:first-child{color:var(--text3);width:80px;font-weight:500}
+.outbox-detail .error-text{color:var(--red);font-family:'DM Mono',monospace;font-size:12px}
+/* ===== ACTIVITY ===== */
+.activity-item{
+  display:flex;align-items:flex-start;gap:12px;padding:10px 0;
+  border-bottom:1px solid var(--border);
+}
+.activity-item:last-child{border-bottom:none}
+.activity-dot{width:8px;height:8px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.activity-dot.success{background:var(--accent)}
+.activity-dot.error{background:var(--red)}
+.activity-dot.warning{background:var(--amber)}
+.activity-dot.info{background:var(--blue)}
+.activity-msg{font-size:13.5px;line-height:1.4}
+.activity-time{font-size:11.5px;color:var(--text3);margin-top:2px;font-family:'DM Mono',monospace}
+/* ===== PHASE CHART ===== */
+.phase-bar-wrap{display:flex;align-items:flex-end;gap:4px;height:80px;margin:12px 0}
+.phase-bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px}
+.phase-bar-inner{
+  width:100%;border-radius:3px 3px 0 0;
+  background:linear-gradient(180deg,var(--accent),var(--accent3));
+  transition:height 0.4s ease;min-height:3px;
+}
+.phase-bar-label{font-size:10px;color:var(--text3);white-space:nowrap}
+/* ===== FILTER TABS ===== */
+.filter-tabs{display:flex;gap:4px;margin-bottom:16px}
+.filter-tab{
+  padding:6px 14px;font-size:12.5px;font-weight:600;border-radius:var(--radius-sm);
+  cursor:pointer;background:transparent;border:1px solid var(--border);color:var(--text3);
+  transition:all var(--transition);
+}
+.filter-tab.active{background:var(--accent-dim);border-color:rgba(74,222,128,0.3);color:var(--accent)}
+/* ===== EMPTY STATE ===== */
+.empty-state{text-align:center;padding:48px 24px;color:var(--text3)}
+.empty-state svg{width:40px;height:40px;opacity:0.3;margin:0 auto 12px}
+.empty-state p{font-size:13.5px}
+/* ===== TWO COL ===== */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.three-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+/* ===== DIVIDER ===== */
+.divider{height:1px;background:var(--border);margin:16px 0}
+/* ===== ATTACHMENT CHIPS ===== */
+.attach-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.attach-chip{
+  background:var(--bg3);border:1px solid var(--border);border-radius:4px;
+  padding:4px 10px;font-size:12px;display:flex;align-items:center;gap:6px;
+  color:var(--text2);
+}
+.attach-chip-remove{cursor:pointer;color:var(--text3);font-size:15px;line-height:1}
+.attach-chip-remove:hover{color:var(--red)}
+/* ===== INLINE COLOR PICKER ===== */
+.color-picker-inline{display:flex;gap:5px;align-items:center}
+.color-swatch{width:20px;height:20px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:border-color var(--transition)}
+.color-swatch:hover,.color-swatch.active{border-color:white}
+/* ===== DISTRIBUTE PREVIEW ===== */
+.distribute-preview{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:12px 14px;font-size:12.5px;margin-top:10px;
+}
+.distribute-row{display:flex;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)}
+.distribute-row:last-child{border-bottom:none}
+/* ===== RECIPIENTS PAGE ===== */
+.recipient-row td:first-child{font-family:'DM Mono',monospace;font-size:12.5px}
+/* ===== SECTION HEADER ===== */
+.section-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:12px;
+}
+.section-header h3{font-size:14px;font-weight:700}
+/* ===== COUNTDOWN ===== */
+.countdown{
+  font-family:'DM Mono',monospace;font-size:22px;font-weight:700;
+  color:var(--accent);letter-spacing:2px;
+}
+/* ===== SPAM WARN ===== */
+.spam-warn{
+  background:var(--amber-dim);border:1px solid rgba(251,191,36,0.2);
+  border-radius:var(--radius-sm);padding:8px 12px;font-size:12.5px;color:var(--amber);
+  margin-top:6px;display:flex;align-items:center;gap:6px;
+}
+/* ===== TOAST ===== */
+#toast-container{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{
+  background:var(--bg1);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:12px 16px;font-size:13.5px;min-width:260px;max-width:360px;
+  box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;
+  animation:toastIn 0.2s ease;pointer-events:all;
+}
+.toast.success{border-left:3px solid var(--accent)}
+.toast.error{border-left:3px solid var(--red)}
+.toast.info{border-left:3px solid var(--blue)}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.spinner{
+  width:16px;height:16px;border:2px solid var(--bg3);border-top-color:var(--accent);
+  border-radius:50%;animation:spin 0.7s linear infinite;flex-shrink:0;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* ===== MISC ===== */
+.text-mono{font-family:'DM Mono',monospace}
+.text-sm{font-size:12.5px}
+.text-xs{font-size:11.5px}
+.text-muted{color:var(--text3)}
+.text-green{color:var(--accent)}
+.text-red{color:var(--red)}
+.text-amber{color:var(--amber)}
+.text-blue{color:var(--blue)}
+.mt-4{margin-top:4px}.mt-8{margin-top:8px}.mt-12{margin-top:12px}.mt-16{margin-top:16px}.mt-20{margin-top:20px}
+.mb-4{margin-bottom:4px}.mb-8{margin-bottom:8px}.mb-12{margin-bottom:12px}.mb-16{margin-bottom:16px}
+.flex{display:flex}.items-center{align-items:center}.justify-between{justify-content:space-between}.gap-8{gap:8px}.gap-12{gap:12px}
+.w-full{width:100%}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+    </div>
+    <span>MailWarm</span>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-item active" data-page="dashboard">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </div>
+    <div class="nav-item" data-page="compose">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      New Campaign
+    </div>
+    <div class="nav-item" data-page="outbox">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 17a2 2 0 01-2 2H4a2 2 0 01-2-2V9.5C2 7 4 5 6.5 5H18c2.209 0 4 1.791 4 4v8z"/><path d="M6 9l6 4 6-4"/></svg>
+      Outbox
+      <span class="nav-badge hidden" id="outbox-badge">0</span>
+    </div>
+    <div class="nav-item" data-page="recipients">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+      Recipients
+    </div>
+    <div class="nav-item" data-page="warmup">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      Warm-up
+    </div>
+    <div class="nav-item" data-page="activity">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Activity Log
+    </div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="warmup-mini">
+      <div class="warmup-mini-label">
+        <span>Warm-up</span>
+        <span id="sidebar-warmup-pct">0%</span>
+      </div>
+      <div class="warmup-mini-bar"><div class="warmup-mini-fill" id="sidebar-warmup-fill" style="width:0%"></div></div>
+    </div>
+    <div class="account-mini">
+      <span>Accounts</span>
+      <span id="sidebar-account-count">0 active</span>
+    </div>
+  </div>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main id="main">
+
+  <!-- ====== DASHBOARD PAGE ====== -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-header">
+      <div>
+        <h1>Dashboard</h1>
+        <div class="subtitle">Overview of your email warming status</div>
+      </div>
+      <button class="btn btn-primary" onclick="navigate('compose')">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+        New Campaign
+      </button>
+    </div>
+    <div class="page-content">
+      <div class="metrics-grid">
+        <div class="metric-card metric-green">
+          <div class="metric-label">Total Sent</div>
+          <div class="metric-value" id="m-total-sent">0</div>
+          <div class="metric-sub">All time</div>
+        </div>
+        <div class="metric-card metric-blue">
+          <div class="metric-label">Today's Sends</div>
+          <div class="metric-value" id="m-today-sent">0</div>
+          <div class="metric-sub" id="m-today-limit">Limit: 5/day</div>
+        </div>
+        <div class="metric-card metric-amber">
+          <div class="metric-label">Active Accounts</div>
+          <div class="metric-value" id="m-accounts">0</div>
+          <div class="metric-sub">Sender accounts</div>
+        </div>
+        <div class="metric-card metric-red">
+          <div class="metric-label">Failed</div>
+          <div class="metric-value" id="m-failed">0</div>
+          <div class="metric-sub">Need attention</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">
+            Sender Accounts
+            <button class="btn btn-ghost btn-sm" onclick="openAddAccount()">+ Add</button>
+          </div>
+          <div class="accounts-list" id="dashboard-accounts">
+            <div class="empty-state"><p>No accounts yet. Add one to start.</p></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">30-Day Warm-up Progress</div>
+          <div class="warmup-grid" id="warmup-grid"></div>
+          <div class="mt-12 flex items-center gap-8 text-xs text-muted">
+            <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:var(--accent);border-radius:2px;display:inline-block"></span> Sent</span>
+            <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;background:var(--bg3);border-radius:2px;display:inline-block"></span> Future</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Recent Campaigns</div>
+        <div id="dashboard-campaigns">
+          <div class="empty-state"><p>No campaigns sent yet.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== COMPOSE PAGE ====== -->
+  <div class="page" id="page-compose">
+    <div class="page-header">
+      <div>
+        <h1>New Campaign</h1>
+        <div class="subtitle">Compose and schedule your email campaign</div>
+      </div>
+    </div>
+    <div class="page-content">
+      <div style="display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start">
+        <div>
+          <!-- Subject -->
+          <div class="card">
+            <div class="card-title">Email Content</div>
+            <div class="form-group">
+              <label class="form-label">Subject Line</label>
+              <input type="text" class="form-input" id="c-subject" placeholder="Your subject here..." oninput="checkSpam()">
+              <div id="spam-warn" class="spam-warn hidden">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:14px;height:14px;flex-shrink:0"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0zM12 9v4M12 17h.01"/></svg>
+                <span id="spam-words"></span>
+              </div>
+            </div>
+            <!-- Toolbar -->
+            <div class="form-group">
+              <label class="form-label">Body</label>
+              <div class="editor-toolbar" id="editor-toolbar">
+                <button class="editor-btn" title="Bold" onclick="execCmd('bold')" id="btn-bold"><b>B</b></button>
+                <button class="editor-btn" title="Italic" onclick="execCmd('italic')" id="btn-italic"><i>I</i></button>
+                <button class="editor-btn" title="Underline" onclick="execCmd('underline')" id="btn-underline"><u>U</u></button>
+                <div class="editor-sep"></div>
+                <select class="editor-select" onchange="execCmd('fontSize',this.value)" title="Font Size">
+                  <option value="2">Small</option>
+                  <option value="3" selected>Normal</option>
+                  <option value="4">Large</option>
+                  <option value="5">XL</option>
+                </select>
+                <div class="editor-sep"></div>
+                <button class="editor-btn" title="Align Left" onclick="execCmd('justifyLeft')">&#8676;</button>
+                <button class="editor-btn" title="Align Center" onclick="execCmd('justifyCenter')">&#8677;</button>
+                <button class="editor-btn" title="Align Right" onclick="execCmd('justifyRight')">&#8678;</button>
+                <div class="editor-sep"></div>
+                <button class="editor-btn" title="Bullet List" onclick="execCmd('insertUnorderedList')">&#8226;&#9135;</button>
+                <button class="editor-btn" title="Numbered List" onclick="execCmd('insertOrderedList')">1.</button>
+                <div class="editor-sep"></div>
+                <button class="editor-btn" title="Link" onclick="insertLink()">&#128279;</button>
+                <button class="editor-btn" title="Image" onclick="triggerImageInsert()">&#128247;</button>
+                <button class="editor-btn" title="Attach File" onclick="triggerAttach()">&#128206;</button>
+                <input type="file" id="img-input" accept="image/*" style="display:none" onchange="handleImageInsert(this)">
+                <input type="file" id="attach-input" accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.zip,.png,.jpg,.jpeg,.gif" multiple style="display:none" onchange="handleAttach(this)">
+                <div class="editor-sep"></div>
+                <input type="color" id="color-picker" style="width:28px;height:28px;border:none;background:transparent;cursor:pointer;border-radius:4px" title="Text Color" onchange="execCmd('foreColor',this.value)" value="#4ade80">
+              </div>
+              <div
+                class="editor-body"
+                id="editor-body"
+                contenteditable="true"
+                data-placeholder="Write your email here..."
+                ondrop="handleEditorDrop(event)"
+                ondragover="event.preventDefault()"
+                onpaste="handleEditorPaste(event)"
+              ></div>
+              <div class="word-counter">
+                <span id="word-count" class="text-xs text-muted">0 / 500 words</span>
+                <div class="word-bar"><div class="word-bar-fill" id="word-bar-fill" style="width:0%;background:var(--accent)"></div></div>
+              </div>
+              <div class="attach-list" id="attach-list"></div>
+            </div>
+          </div>
+
+          <!-- Recipients -->
+          <div class="card">
+            <div class="card-title">
+              Recipients
+              <span class="text-xs text-muted" id="recipient-count-label">0 recipients</span>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email addresses (type + Enter, or paste list)</label>
+              <div class="tag-input-wrap" id="tag-input-wrap" onclick="document.getElementById('tag-field').focus()">
+                <input type="text" class="tag-input-field" id="tag-field" placeholder="name@example.com" onkeydown="handleTagKey(event)" onpaste="handleTagPaste(event)">
+              </div>
+            </div>
+            <div class="flex gap-8">
+              <button class="btn btn-ghost btn-sm" onclick="openRecipientImport()">📥 Import CSV</button>
+              <button class="btn btn-ghost btn-sm" onclick="clearRecipients()">✕ Clear all</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT PANEL -->
+        <div>
+          <!-- Account Picker -->
+          <div class="card">
+            <div class="card-title">Sender Accounts</div>
+            <div id="account-picker" style="display:flex;flex-direction:column;gap:6px">
+              <div class="text-sm text-muted">No accounts configured. <a href="#" onclick="navigate('dashboard')" style="color:var(--accent)">Add one →</a></div>
+            </div>
+            <div class="distribute-preview hidden" id="distribute-preview">
+              <div class="text-xs text-muted mb-8">Round-robin distribution</div>
+              <div id="distribute-rows"></div>
+            </div>
+          </div>
+
+          <!-- Schedule -->
+          <div class="card">
+            <div class="card-title">Send Time</div>
+            <div class="toggle-wrap mb-12">
+              <button class="toggle-btn active" id="send-now-btn" onclick="setSendMode('now')">Send Now</button>
+              <button class="toggle-btn" id="send-later-btn" onclick="setSendMode('later')">Schedule</button>
+            </div>
+            <div id="schedule-section" class="hidden">
+              <div class="form-group">
+                <label class="form-label">Date & Time</label>
+                <input type="datetime-local" class="form-input" id="schedule-dt" oninput="updateCountdown()">
+              </div>
+              <div id="countdown-wrap" class="hidden" style="text-align:center;padding:12px 0">
+                <div class="text-xs text-muted mb-8">Sends in</div>
+                <div class="countdown" id="countdown-display">--:--:--</div>
+              </div>
+            </div>
+            <div id="warmup-warning" class="hidden"></div>
+            <div class="form-group mt-12">
+              <label class="form-label">Delay between emails (ms)</label>
+              <input type="range" id="send-delay" min="1000" max="15000" step="500" value="3000" oninput="document.getElementById('delay-val').textContent=this.value+'ms'" style="width:100%;accent-color:var(--accent)">
+              <div class="text-xs text-muted mt-4" style="text-align:right"><span id="delay-val">3000ms</span></div>
+            </div>
+          </div>
+
+          <!-- Send Button -->
+          <button class="btn btn-primary w-full" id="send-btn" onclick="sendCampaign()" style="justify-content:center;padding:13px">
+            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:16px;height:16px"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            Send Campaign
+          </button>
+          <div id="send-progress" class="hidden" style="margin-top:12px">
+            <div class="flex items-center justify-between mb-8">
+              <span class="text-sm text-muted" id="send-progress-label">Sending...</span>
+              <button class="btn btn-danger btn-sm" onclick="cancelJob()">Cancel</button>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" id="send-progress-fill" style="width:0%"></div></div>
+            <div class="text-xs text-muted mt-4" id="send-progress-sub">0 / 0</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== OUTBOX PAGE ====== -->
+  <div class="page" id="page-outbox">
+    <div class="page-header">
+      <div>
+        <h1>Outbox</h1>
+        <div class="subtitle">Track all sent and queued emails</div>
+      </div>
+      <div class="flex gap-8">
+        <div class="search-wrap">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" class="search-input" id="outbox-search" placeholder="Search recipient, subject..." oninput="renderOutbox()">
+        </div>
+      </div>
+    </div>
+    <div class="page-content">
+      <div class="filter-tabs">
+        <div class="filter-tab active" onclick="setOutboxFilter('all',this)">All</div>
+        <div class="filter-tab" onclick="setOutboxFilter('sent',this)">Sent</div>
+        <div class="filter-tab" onclick="setOutboxFilter('sending',this)">Sending</div>
+        <div class="filter-tab" onclick="setOutboxFilter('failed',this)">Failed</div>
+        <div class="filter-tab" onclick="setOutboxFilter('queued',this)">Queued</div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <div id="outbox-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== RECIPIENTS PAGE ====== -->
+  <div class="page" id="page-recipients">
+    <div class="page-header">
+      <div>
+        <h1>Recipients</h1>
+        <div class="subtitle">Manage your contact list</div>
+      </div>
+      <div class="flex gap-8">
+        <button class="btn btn-ghost" onclick="openRecipientImport()">📥 Import CSV</button>
+        <button class="btn btn-ghost" onclick="openAddRecipient()">+ Add</button>
+      </div>
+    </div>
+    <div class="page-content">
+      <div class="flex gap-8 mb-16" style="align-items:center">
+        <div class="search-wrap" style="flex:1">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" class="search-input w-full" id="recipient-search" placeholder="Search contacts..." oninput="renderRecipients()" style="width:100%">
+        </div>
+        <div class="filter-tabs" style="margin-bottom:0">
+          <div class="filter-tab active" onclick="setRecipientFilter('all',this)">All</div>
+          <div class="filter-tab" onclick="setRecipientFilter('active',this)">Active</div>
+          <div class="filter-tab" onclick="setRecipientFilter('unsubscribed',this)">Unsubscribed</div>
+        </div>
+      </div>
+      <div class="card" style="padding:0;overflow:hidden">
+        <table class="data-table" id="recipient-table">
+          <thead><tr><th>Email</th><th>Name</th><th>Status</th><th>Added</th><th>Actions</th></tr></thead>
+          <tbody id="recipient-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== WARMUP PAGE ====== -->
+  <div class="page" id="page-warmup">
+    <div class="page-header">
+      <div><h1>Warm-up Config</h1><div class="subtitle">Configure your email sending ramp</div></div>
+    </div>
+    <div class="page-content">
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">Sending Phases</div>
+          <div id="phase-editor" style="display:flex;flex-direction:column;gap:12px"></div>
+          <button class="btn btn-primary mt-16" onclick="savePhases()">Save Phases</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Ramp Chart</div>
+          <div class="phase-bar-wrap" id="phase-chart"></div>
+          <div class="divider"></div>
+          <div class="card-title">Today's Status</div>
+          <div id="warmup-today-status"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">30-Day Calendar</div>
+        <div class="warmup-grid" id="warmup-grid-config"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== ACTIVITY PAGE ====== -->
+  <div class="page" id="page-activity">
+    <div class="page-header">
+      <div><h1>Activity Log</h1><div class="subtitle">Timeline of all sending events</div></div>
+      <button class="btn btn-ghost btn-sm" onclick="loadActivity()">↻ Refresh</button>
+    </div>
+    <div class="page-content">
+      <div class="card">
+        <div id="activity-list"></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ADD ACCOUNT MODAL -->
+<div class="modal-overlay hidden" id="modal-account">
+  <div class="modal">
+    <div class="modal-title">Add Sender Account</div>
+    <div class="modal-sub">Your credentials are stored in session only and never persisted.</div>
+    <div class="form-group">
+      <label class="form-label">Display Name</label>
+      <input type="text" class="form-input" id="acc-name" placeholder="My Gmail">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email Address</label>
+      <input type="email" class="form-input" id="acc-email" placeholder="you@gmail.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Provider</label>
+      <select class="form-select" id="acc-provider" onchange="setProviderPreset()">
+        <option value="gmail">Gmail</option>
+        <option value="outlook">Outlook / Hotmail</option>
+        <option value="zoho">Zoho Mail</option>
+        <option value="hostinger">Hostinger</option>
+        <option value="yahoo">Yahoo Mail</option>
+        <option value="custom">Custom SMTP</option>
+      </select>
+    </div>
+    <div class="two-col">
+      <div class="form-group">
+        <label class="form-label">SMTP Host</label>
+        <input type="text" class="form-input" id="acc-host" placeholder="smtp.gmail.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Port</label>
+        <input type="number" class="form-input" id="acc-port" placeholder="587">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password / App Password</label>
+      <input type="password" class="form-input" id="acc-pass" placeholder="••••••••••••••••">
+    </div>
+    <div id="acc-test-result" class="hidden"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-account')">Cancel</button>
+      <button class="btn btn-ghost" onclick="testConnection()">Test Connection</button>
+      <button class="btn btn-primary" onclick="saveAccount()">Save Account</button>
+    </div>
+  </div>
+</div>
+
+<!-- PASSWORD RE-ENTRY MODAL -->
+<div class="modal-overlay hidden" id="modal-password">
+  <div class="modal">
+    <div class="modal-title">Re-enter Password</div>
+    <div class="modal-sub" id="modal-password-sub">Session expired. Please re-enter the password for this account.</div>
+    <div class="form-group">
+      <label class="form-label">Password / App Password</label>
+      <input type="password" class="form-input" id="reenter-pass" placeholder="••••••••••••••••">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-password')">Cancel</button>
+      <button class="btn btn-primary" onclick="submitReenterPassword()">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<!-- RECIPIENT IMPORT MODAL -->
+<div class="modal-overlay hidden" id="modal-import">
+  <div class="modal">
+    <div class="modal-title">Import Recipients</div>
+    <div class="modal-sub">Paste a list of emails or upload a CSV file.</div>
+    <div class="form-group">
+      <label class="form-label">Paste emails (one per line or comma-separated)</label>
+      <textarea class="form-textarea" id="import-text" rows="6" placeholder="alice@example.com&#10;bob@example.com&#10;carol@example.com"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Or upload CSV</label>
+      <input type="file" accept=".csv" class="form-input" id="import-csv" onchange="handleCsvImport(this)">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-import')">Cancel</button>
+      <button class="btn btn-primary" onclick="importRecipients()">Import</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD RECIPIENT MODAL -->
+<div class="modal-overlay hidden" id="modal-add-recipient">
+  <div class="modal">
+    <div class="modal-title">Add Recipient</div>
+    <div class="form-group">
+      <label class="form-label">Email</label>
+      <input type="email" class="form-input" id="new-rec-email" placeholder="contact@example.com">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Name (optional)</label>
+      <input type="text" class="form-input" id="new-rec-name" placeholder="John Doe">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-recipient')">Cancel</button>
+      <button class="btn btn-primary" onclick="addRecipient()">Add</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<script>
+// ===== STATE =====
+let accounts = JSON.parse(localStorage.getItem('mw_accounts') || '[]');
+let recipients = JSON.parse(localStorage.getItem('mw_recipients') || '[]');
+let warmupData = JSON.parse(localStorage.getItem('mw_warmup') || 'null') || initWarmup();
+let currentJob = null;
+let pollInterval = null;
+let countdownInterval = null;
+let sendMode = 'now';
+let outboxFilter = 'all';
+let recipientFilter = 'all';
+let reenterTarget = null;
+let reenterResolve = null;
+let allJobs = [];
+
+const SPAM_WORDS = ['free','winner','click here','urgent','limited time','act now','guaranteed','no obligation','risk-free','buy now','order now','make money','earn money','discount','clearance','prize','congratulations','selected','you have been chosen','dear friend'];
+const PROVIDERS = {
+  gmail:    { host: 'smtp.gmail.com', port: 587 },
+  outlook:  { host: 'smtp-mail.outlook.com', port: 587 },
+  zoho:     { host: 'smtp.zoho.com', port: 587 },
+  hostinger:{ host: 'smtp.hostinger.com', port: 587 },
+  yahoo:    { host: 'smtp.mail.yahoo.com', port: 587 },
+  custom:   { host: '', port: 587 }
+};
+
+function initWarmup() {
+  return {
+    phases: [
+      { label: 'Days 1–7',   days: [1,7],   limit: 5 },
+      { label: 'Days 8–14',  days: [8,14],  limit: 10 },
+      { label: 'Days 15–21', days: [15,21], limit: 30 },
+      { label: 'Days 22–28', days: [22,28], limit: 60 },
+      { label: 'Days 29+',   days: [29,999],limit: 100 },
+    ],
+    startDate: new Date().toDateString(),
+    dailySent: {},
+  };
+}
+
+function saveAccounts() {
+  const noPass = accounts.map(a => ({ ...a, password: undefined }));
+  localStorage.setItem('mw_accounts', JSON.stringify(noPass));
+  // Passwords in sessionStorage only
+  accounts.forEach(a => {
+    if (a.password) sessionStorage.setItem(`mw_pass_${a.id}`, a.password);
+  });
+}
+
+function loadAccountPasswords() {
+  accounts.forEach(a => {
+    const pass = sessionStorage.getItem(`mw_pass_${a.id}`);
+    if (pass) a.password = pass;
+  });
+}
+
+function saveRecipients() {
+  localStorage.setItem('mw_recipients', JSON.stringify(recipients));
+}
+
+function saveWarmup() {
+  localStorage.setItem('mw_warmup', JSON.stringify(warmupData));
+}
+
+// ===== NAVIGATION =====
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById(`page-${page}`).classList.add('active');
+  document.querySelector(`[data-page="${page}"]`).classList.add('active');
+  if (page === 'dashboard') refreshDashboard();
+  if (page === 'compose') refreshCompose();
+  if (page === 'outbox') { loadJobs(); renderOutbox(); }
+  if (page === 'recipients') renderRecipients();
+  if (page === 'warmup') renderWarmupPage();
+  if (page === 'activity') loadActivity();
+}
+
+document.querySelectorAll('.nav-item').forEach(el => {
+  el.addEventListener('click', () => navigate(el.dataset.page));
+});
+
+// ===== TOAST =====
+function toast(msg, type = 'info', duration = 3500) {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<span>${msg}</span>`;
+  document.getElementById('toast-container').appendChild(el);
+  setTimeout(() => el.remove(), duration);
+}
+
+// ===== MODAL =====
+function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+// ===== ACCOUNTS =====
+function openAddAccount() {
+  document.getElementById('acc-name').value = '';
+  document.getElementById('acc-email').value = '';
+  document.getElementById('acc-provider').value = 'gmail';
+  document.getElementById('acc-pass').value = '';
+  setProviderPreset();
+  document.getElementById('acc-test-result').className = 'hidden';
+  openModal('modal-account');
+}
+
+function setProviderPreset() {
+  const p = document.getElementById('acc-provider').value;
+  const preset = PROVIDERS[p] || PROVIDERS.custom;
+  document.getElementById('acc-host').value = preset.host;
+  document.getElementById('acc-port').value = preset.port;
+}
+
+async function testConnection() {
+  const account = getAccountFromForm();
+  if (!account) return;
+  const res = document.getElementById('acc-test-result');
+  res.className = 'alert alert-blue';
+  res.innerHTML = '<div class="spinner"></div> Testing connection...';
+  try {
+    const r = await fetch('/api/test-connection', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ account })
+    });
+    const data = await r.json();
+    if (data.success) {
+      res.className = 'alert alert-green';
+      res.innerHTML = '✓ Connection successful!';
+    } else {
+      res.className = 'alert alert-red';
+      res.innerHTML = '✗ ' + data.error;
+    }
+  } catch {
+    res.className = 'alert alert-red';
+    res.innerHTML = '✗ Could not reach server.';
+  }
+}
+
+function getAccountFromForm() {
+  const email = document.getElementById('acc-email').value.trim();
+  const pass = document.getElementById('acc-pass').value;
+  const host = document.getElementById('acc-host').value.trim();
+  const port = document.getElementById('acc-port').value;
+  if (!email || !host || !port) { toast('Fill in all required fields.', 'error'); return null; }
+  return {
+    id: Date.now().toString(),
+    name: document.getElementById('acc-name').value.trim() || email,
+    email,
+    password: pass,
+    host,
+    port,
+    provider: document.getElementById('acc-provider').value,
+    verified: false,
+    added: new Date().toISOString()
+  };
+}
+
+function saveAccount() {
+  const acc = getAccountFromForm();
+  if (!acc) return;
+  accounts.push(acc);
+  saveAccounts();
+  closeModal('modal-account');
+  toast(`Account ${acc.email} added.`, 'success');
+  refreshDashboard();
+  refreshCompose();
+}
+
+function removeAccount(id) {
+  if (!confirm('Remove this account?')) return;
+  accounts = accounts.filter(a => a.id !== id);
+  saveAccounts();
+  refreshDashboard();
+  refreshCompose();
+  toast('Account removed.', 'info');
+}
+
+function askPassword(account) {
+  return new Promise(resolve => {
+    reenterTarget = account;
+    reenterResolve = resolve;
+    document.getElementById('modal-password-sub').textContent = `Session expired. Re-enter password for ${account.email}.`;
+    document.getElementById('reenter-pass').value = '';
+    openModal('modal-password');
+  });
+}
+
+function submitReenterPassword() {
+  const pass = document.getElementById('reenter-pass').value;
+  if (!pass) { toast('Password required.', 'error'); return; }
+  if (reenterTarget) {
+    reenterTarget.password = pass;
+    sessionStorage.setItem(`mw_pass_${reenterTarget.id}`, pass);
+  }
+  closeModal('modal-password');
+  if (reenterResolve) reenterResolve(pass);
+  reenterResolve = null;
+  reenterTarget = null;
+}
+
+// ===== DASHBOARD =====
+function refreshDashboard() {
+  loadAccountPasswords();
+  // Accounts
+  const list = document.getElementById('dashboard-accounts');
+  if (accounts.length === 0) {
+    list.innerHTML = '<div class="empty-state"><p>No accounts yet. Click "Add" to get started.</p></div>';
+  } else {
+    list.innerHTML = accounts.map(a => `
+      <div class="account-card">
+        <div class="account-avatar" style="background:${stringToColor(a.email)}">${a.name[0].toUpperCase()}</div>
+        <div class="account-info">
+          <div class="account-name">${escHtml(a.name)}</div>
+          <div class="account-email">${escHtml(a.email)}</div>
+          <div class="account-status">
+            <div class="status-dot ${a.password ? 'green' : 'amber'}"></div>
+            <span class="text-xs text-muted">${a.password ? 'Ready' : 'Password needed'} · ${a.provider || 'smtp'}</span>
+          </div>
+        </div>
+        <div class="account-actions">
+          ${!a.password ? `<button class="btn btn-ghost btn-sm" onclick="promptAccountPassword('${a.id}')">🔑</button>` : ''}
+          <button class="btn btn-danger btn-sm" onclick="removeAccount('${a.id}')">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+  // Metrics
+  const totalSent = allJobs.reduce((s, j) => s + (j.sent || 0), 0);
+  const totalFailed = allJobs.reduce((s, j) => s + (j.failed || 0), 0);
+  const today = new Date().toDateString();
+  const todaySent = warmupData.dailySent[today] || 0;
+  const dayNum = getDayNumber();
+  const phase = getPhaseForDay(dayNum);
+  document.getElementById('m-total-sent').textContent = totalSent;
+  document.getElementById('m-today-sent').textContent = todaySent;
+  document.getElementById('m-today-limit').textContent = `Limit: ${phase ? phase.limit : '?'}/day`;
+  document.getElementById('m-accounts').textContent = accounts.length;
+  document.getElementById('m-failed').textContent = totalFailed;
+  // Sidebar
+  const pct = Math.round(Math.min(dayNum / 30, 1) * 100);
+  document.getElementById('sidebar-warmup-pct').textContent = pct + '%';
+  document.getElementById('sidebar-warmup-fill').style.width = pct + '%';
+  document.getElementById('sidebar-account-count').textContent = accounts.length + ' active';
+  // Warmup grid
+  renderWarmupGrid('warmup-grid');
+  // Recent campaigns
+  renderDashboardCampaigns();
+}
+
+function promptAccountPassword(id) {
+  const acc = accounts.find(a => a.id === id);
+  if (acc) askPassword(acc).then(() => refreshDashboard());
+}
+
+function renderDashboardCampaigns() {
+  const el = document.getElementById('dashboard-campaigns');
+  if (allJobs.length === 0) {
+    el.innerHTML = '<div class="empty-state"><p>No campaigns sent yet.</p></div>';
+    return;
+  }
+  el.innerHTML = `<table class="data-table">
+    <thead><tr><th>Subject</th><th>Status</th><th>Sent</th><th>Failed</th><th>Date</th></tr></thead>
+    <tbody>${allJobs.slice(0, 10).map(j => `
+      <tr>
+        <td>${escHtml(j.campaign)}</td>
+        <td>${statusBadge(j.status)}</td>
+        <td class="text-green">${j.sent}</td>
+        <td class="text-red">${j.failed}</td>
+        <td class="text-muted text-xs mono">${fmtDate(j.startedAt)}</td>
+      </tr>
+    `).join('')}</tbody>
+  </table>`;
+}
+
+// ===== WARMUP =====
+function getDayNumber() {
+  const start = new Date(warmupData.startDate);
+  const now = new Date();
+  const diff = Math.floor((now - start) / (1000 * 60 * 60 * 24));
+  return diff + 1;
+}
+
+function getPhaseForDay(day) {
+  return warmupData.phases.find(p => day >= p.days[0] && day <= p.days[1]);
+}
+
+function renderWarmupGrid(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const dayNum = getDayNumber();
+  let html = '';
+  for (let d = 1; d <= 30; d++) {
+    const date = new Date(warmupData.startDate);
+    date.setDate(date.getDate() + d - 1);
+    const key = date.toDateString();
+    const sent = warmupData.dailySent[key] || 0;
+    const phase = getPhaseForDay(d);
+    const limit = phase ? phase.limit : 0;
+    let cls = 'future';
+    if (d < dayNum) cls = sent > 0 ? (sent >= limit ? 'sent' : 'partial') : 'future';
+    if (d === dayNum) cls = 'today';
+    const pct = limit > 0 ? Math.round((sent / limit) * 100) : 0;
+    html += `<div class="warmup-day ${cls}" title="Day ${d}: ${sent}/${limit} sent (${pct}%)"></div>`;
+  }
+  el.innerHTML = html;
+}
+
+function renderWarmupPage() {
+  renderWarmupGrid('warmup-grid-config');
+  // Phase editor
+  const pe = document.getElementById('phase-editor');
+  pe.innerHTML = warmupData.phases.map((p, i) => `
+    <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end">
+      <div class="form-group" style="margin:0">
+        <label class="form-label">${p.label}</label>
+        <input type="text" class="form-input" value="${p.label}" oninput="warmupData.phases[${i}].label=this.value">
+      </div>
+      <div class="form-group" style="margin:0">
+        <label class="form-label">Daily Limit</label>
+        <input type="number" class="form-input" value="${p.limit}" oninput="warmupData.phases[${i}].limit=parseInt(this.value)||0;renderPhaseChart()">
+      </div>
+      <div style="padding-bottom:1px">
+        <div class="badge badge-gray">${p.days[0]}–${p.days[1] > 100 ? '∞' : p.days[1]}</div>
+      </div>
+    </div>
+  `).join('');
+  renderPhaseChart();
+  // Today status
+  const day = getDayNumber();
+  const phase = getPhaseForDay(day);
+  const today = new Date().toDateString();
+  const sent = warmupData.dailySent[today] || 0;
+  const limit = phase ? phase.limit : 0;
+  const el = document.getElementById('warmup-today-status');
+  el.innerHTML = `
+    <div class="flex items-center justify-between mb-8">
+      <span class="text-sm">Day ${day} · ${phase ? phase.label : 'N/A'}</span>
+      <span class="text-sm ${sent >= limit ? 'text-red' : 'text-green'}">${sent} / ${limit} sent</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" style="width:${limit > 0 ? Math.min((sent/limit)*100,100) : 0}%"></div></div>
+    <div class="text-xs text-muted mt-4">${sent >= limit ? '⚠ Daily limit reached — sending blocked.' : `${limit - sent} more emails allowed today.`}</div>
+  `;
+}
+
+function renderPhaseChart() {
+  const max = Math.max(...warmupData.phases.map(p => p.limit), 1);
+  const el = document.getElementById('phase-chart');
+  el.innerHTML = warmupData.phases.map(p => `
+    <div class="phase-bar-col">
+      <div class="phase-bar-inner" style="height:${Math.max(4, (p.limit / max) * 72)}px"></div>
+      <div class="phase-bar-label">${p.limit}</div>
+    </div>
+  `).join('');
+}
+
+function savePhases() {
+  saveWarmup();
+  toast('Warm-up phases saved.', 'success');
+  renderWarmupPage();
+}
+
+// ===== COMPOSE =====
+let composeRecipients = [];
+let composeAttachments = [];
+
+function refreshCompose() {
+  loadAccountPasswords();
+  // Account picker
+  const picker = document.getElementById('account-picker');
+  if (accounts.length === 0) {
+    picker.innerHTML = `<div class="text-sm text-muted">No accounts configured. <a href="#" onclick="navigate('dashboard')" style="color:var(--accent)">Add one →</a></div>`;
+    return;
+  }
+  picker.innerHTML = accounts.map(a => `
+    <label class="checkbox-label">
+      <input type="checkbox" value="${a.id}" checked onchange="updateDistributePreview()">
+      <div style="flex:1;min-width:0">
+        <div class="text-sm" style="font-weight:600">${escHtml(a.name)}</div>
+        <div class="text-xs text-muted mono">${escHtml(a.email)}</div>
+      </div>
+      ${!a.password ? '<span class="badge badge-amber">No password</span>' : ''}
+    </label>
+  `).join('');
+  updateDistributePreview();
+}
+
+function getSelectedAccounts() {
+  return Array.from(document.querySelectorAll('#account-picker input[type=checkbox]:checked'))
+    .map(cb => accounts.find(a => a.id === cb.value)).filter(Boolean);
+}
+
+function updateDistributePreview() {
+  const selected = getSelectedAccounts();
+  const recs = composeRecipients.length;
+  const preview = document.getElementById('distribute-preview');
+  const rows = document.getElementById('distribute-rows');
+  if (selected.length === 0 || recs === 0) { preview.classList.add('hidden'); return; }
+  preview.classList.remove('hidden');
+  rows.innerHTML = selected.map((a, i) => {
+    const count = recs === 0 ? 0 : Math.floor(recs / selected.length) + (i < recs % selected.length ? 1 : 0);
+    return `<div class="distribute-row"><span class="text-xs mono">${escHtml(a.email)}</span><span class="text-xs text-green">${count} emails</span></div>`;
+  }).join('');
+}
+
+// ===== EDITOR =====
+function execCmd(cmd, val) {
+  document.getElementById('editor-body').focus();
+  document.execCommand(cmd, false, val || null);
+  updateWordCount();
+}
+
+function insertLink() {
+  const url = prompt('Enter URL:');
+  if (url) document.execCommand('createLink', false, url);
+}
+
+function triggerImageInsert() { document.getElementById('img-input').click(); }
+function triggerAttach() { document.getElementById('attach-input').click(); }
+
+function handleImageInsert(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('editor-body').focus();
+    document.execCommand('insertHTML', false, `<img src="${e.target.result}" style="max-width:100%;border-radius:4px;margin:4px 0">`);
+  };
+  reader.readAsDataURL(file);
+  input.value = '';
+}
+
+function handleEditorDrop(e) {
+  e.preventDefault();
+  const files = e.dataTransfer.files;
+  for (const file of files) {
+    if (file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        document.getElementById('editor-body').focus();
+        document.execCommand('insertHTML', false, `<img src="${ev.target.result}" style="max-width:100%;border-radius:4px;margin:4px 0">`);
+      };
+      reader.readAsDataURL(file);
+    }
+  }
+}
+
+function handleEditorPaste(e) {
+  const items = e.clipboardData.items;
+  for (const item of items) {
+    if (item.type.startsWith('image/')) {
+      e.preventDefault();
+      const file = item.getAsFile();
+      const reader = new FileReader();
+      reader.onload = ev => {
+        document.execCommand('insertHTML', false, `<img src="${ev.target.result}" style="max-width:100%;border-radius:4px;margin:4px 0">`);
+      };
+      reader.readAsDataURL(file);
+      return;
+    }
+  }
+}
+
+document.getElementById('editor-body').addEventListener('input', updateWordCount);
+
+function updateWordCount() {
+  const text = document.getElementById('editor-body').innerText || '';
+  const words = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
+  const pct = Math.min((words / 500) * 100, 100);
+  document.getElementById('word-count').textContent = `${words} / 500 words`;
+  const fill = document.getElementById('word-bar-fill');
+  fill.style.width = pct + '%';
+  fill.style.background = pct > 90 ? 'var(--red)' : pct > 70 ? 'var(--amber)' : 'var(--accent)';
+}
+
+function handleAttach(input) {
+  for (const file of input.files) {
+    const reader = new FileReader();
+    reader.onload = e => {
+      composeAttachments.push({ name: file.name, size: file.size, type: file.type, data: e.target.result });
+      renderAttachments();
+    };
+    reader.readAsDataURL(file);
+  }
+  input.value = '';
+}
+
+function renderAttachments() {
+  const el = document.getElementById('attach-list');
+  el.innerHTML = composeAttachments.map((a, i) => `
+    <div class="attach-chip">
+      📎 ${escHtml(a.name)} <span class="text-xs text-muted">(${fmtBytes(a.size)})</span>
+      <span class="attach-chip-remove" onclick="composeAttachments.splice(${i},1);renderAttachments()">✕</span>
+    </div>
+  `).join('');
+}
+
+// ===== TAG INPUT =====
+function handleTagKey(e) {
+  const input = e.target;
+  if (e.key === 'Enter' || e.key === ',') {
+    e.preventDefault();
+    addTag(input.value.trim().replace(/,$/, ''));
+    input.value = '';
+  } else if (e.key === 'Backspace' && input.value === '' && composeRecipients.length > 0) {
+    composeRecipients.pop();
+    renderTags();
+  }
+}
+
+function handleTagPaste(e) {
+  e.preventDefault();
+  const text = e.clipboardData.getData('text');
+  const emails = text.split(/[\n,;]+/).map(s => s.trim()).filter(s => s);
+  emails.forEach(addTag);
+  e.target.value = '';
+}
+
+function addTag(email) {
+  if (!email || !email.includes('@')) return;
+  if (composeRecipients.includes(email)) return;
+  composeRecipients.push(email);
+  renderTags();
+  updateDistributePreview();
+}
+
+function renderTags() {
+  const wrap = document.getElementById('tag-input-wrap');
+  const field = document.getElementById('tag-field');
+  // Remove old chips
+  wrap.querySelectorAll('.tag-chip').forEach(el => el.remove());
+  const chips = composeRecipients.map((email, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'tag-chip';
+    chip.innerHTML = `${escHtml(email)}<span class="tag-chip-remove" onclick="composeRecipients.splice(${i},1);renderTags();updateDistributePreview()">✕</span>`;
+    return chip;
+  });
+  chips.forEach(c => wrap.insertBefore(c, field));
+  document.getElementById('recipient-count-label').textContent = `${composeRecipients.length} recipient${composeRecipients.length !== 1 ? 's' : ''}`;
+}
+
+function clearRecipients() {
+  composeRecipients = [];
+  renderTags();
+  updateDistributePreview();
+}
+
+// ===== SPAM CHECK =====
+const SPAM_RE = new RegExp(SPAM_WORDS.join('|'), 'gi');
+function checkSpam() {
+  const subj = document.getElementById('c-subject').value;
+  const matches = subj.match(SPAM_RE);
+  const warn = document.getElementById('spam-warn');
+  const words = document.getElementById('spam-words');
+  if (matches && matches.length > 0) {
+    warn.classList.remove('hidden');
+    const unique = [...new Set(matches.map(m => m.toLowerCase()))];
+    words.textContent = `Spam words detected: ${unique.join(', ')}`;
+  } else {
+    warn.classList.add('hidden');
+  }
+}
+
+// ===== SCHEDULE =====
+function setSendMode(mode) {
+  sendMode = mode;
+  document.getElementById('send-now-btn').classList.toggle('active', mode === 'now');
+  document.getElementById('send-later-btn').classList.toggle('active', mode === 'later');
+  document.getElementById('schedule-section').classList.toggle('hidden', mode === 'now');
+  if (mode === 'now') {
+    clearInterval(countdownInterval);
+    document.getElementById('countdown-wrap').classList.add('hidden');
+  }
+}
+
+function updateCountdown() {
+  const dt = document.getElementById('schedule-dt').value;
+  if (!dt) return;
+  document.getElementById('countdown-wrap').classList.remove('hidden');
+  clearInterval(countdownInterval);
+  countdownInterval = setInterval(() => {
+    const diff = new Date(dt) - new Date();
+    if (diff <= 0) {
+      document.getElementById('countdown-display').textContent = 'Sending now...';
+      clearInterval(countdownInterval);
+      sendCampaign();
+      return;
+    }
+    const h = Math.floor(diff / 3600000).toString().padStart(2, '0');
+    const m = Math.floor((diff % 3600000) / 60000).toString().padStart(2, '0');
+    const s = Math.floor((diff % 60000) / 1000).toString().padStart(2, '0');
+    document.getElementById('countdown-display').textContent = `${h}:${m}:${s}`;
+  }, 1000);
+}
+
+// ===== SEND =====
+async function sendCampaign() {
+  loadAccountPasswords();
+  const subject = document.getElementById('c-subject').value.trim();
+  const html = document.getElementById('editor-body').innerHTML;
+  const text = document.getElementById('editor-body').innerText;
+  if (!subject) { toast('Subject is required.', 'error'); return; }
+  if (!html || html.trim() === '') { toast('Email body is required.', 'error'); return; }
+  if (composeRecipients.length === 0) { toast('Add at least one recipient.', 'error'); return; }
+
+  let selectedAccounts = getSelectedAccounts();
+  if (selectedAccounts.length === 0) { toast('Select at least one sender account.', 'error'); return; }
+
+  // Check for missing passwords
+  for (let acc of selectedAccounts) {
+    if (!acc.password) {
+      await askPassword(acc);
+      if (!acc.password) { toast(`Password required for ${acc.email}.`, 'error'); return; }
+    }
+  }
+
+  // Warmup check
+  const today = new Date().toDateString();
+  const todaySent = warmupData.dailySent[today] || 0;
+  const day = getDayNumber();
+  const phase = getPhaseForDay(day);
+  if (phase && todaySent >= phase.limit) {
+    toast(`Daily warm-up limit (${phase.limit}) reached. Try again tomorrow.`, 'error');
+    return;
+  }
+
+  const delay = parseInt(document.getElementById('send-delay').value);
+
+  const btn = document.getElementById('send-btn');
+  btn.disabled = true;
+  btn.textContent = 'Starting...';
+
+  try {
+    const r = await fetch('/api/send-batch', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        campaign: { subject, html, text, attachments: composeAttachments },
+        accounts: selectedAccounts,
+        recipients: composeRecipients,
+        delay
+      })
+    });
+    const data = await r.json();
+    if (data.error) { toast(data.error, 'error'); btn.disabled = false; btn.textContent = 'Send Campaign'; return; }
+    currentJob = data.jobId;
+    document.getElementById('send-progress').classList.remove('hidden');
+    startPolling();
+    toast('Campaign started!', 'success');
+  } catch (e) {
+    toast('Server error: ' + e.message, 'error');
+    btn.disabled = false;
+    btn.textContent = 'Send Campaign';
+  }
+}
+
+function startPolling() {
+  clearInterval(pollInterval);
+  pollInterval = setInterval(async () => {
+    if (!currentJob) { clearInterval(pollInterval); return; }
+    try {
+      const r = await fetch(`/api/job/${currentJob}`);
+      const job = await r.json();
+      updateSendProgress(job);
+      if (job.status === 'completed' || job.status === 'cancelled') {
+        clearInterval(pollInterval);
+        finishJob(job);
+      }
+    } catch { /* ignore */ }
+  }, 1500);
+}
+
+function updateSendProgress(job) {
+  const pct = job.total > 0 ? Math.round(((job.sent + job.failed) / job.total) * 100) : 0;
+  document.getElementById('send-progress-fill').style.width = pct + '%';
+  document.getElementById('send-progress-label').textContent = `Sending... ${job.sent + job.failed} / ${job.total}`;
+  document.getElementById('send-progress-sub').textContent = `✓ ${job.sent} sent · ✗ ${job.failed} failed`;
+}
+
+function finishJob(job) {
+  // Update warmup daily counter
+  const today = new Date().toDateString();
+  warmupData.dailySent[today] = (warmupData.dailySent[today] || 0) + job.sent;
+  saveWarmup();
+  document.getElementById('send-btn').disabled = false;
+  document.getElementById('send-btn').innerHTML = `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" style="width:16px;height:16px"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg> Send Campaign`;
+  document.getElementById('send-progress').classList.add('hidden');
+  currentJob = null;
+  toast(`Done! ${job.sent} sent, ${job.failed} failed.`, job.failed > 0 ? 'error' : 'success');
+  loadJobs();
+  refreshDashboard();
+}
+
+async function cancelJob() {
+  if (!currentJob) return;
+  await fetch(`/api/job/${currentJob}/cancel`, { method: 'POST' });
+  toast('Campaign cancelled.', 'info');
+}
+
+// ===== OUTBOX =====
+async function loadJobs() {
+  try {
+    const r = await fetch('/api/jobs');
+    allJobs = await r.json();
+    renderOutbox();
+    updateOutboxBadge();
+  } catch { /* ignore */ }
+}
+
+function updateOutboxBadge() {
+  const failed = allJobs.reduce((s, j) => s + (j.failed || 0), 0);
+  const running = allJobs.filter(j => j.status === 'running').length;
+  const badge = document.getElementById('outbox-badge');
+  const count = failed + running;
+  badge.textContent = count;
+  badge.classList.toggle('hidden', count === 0);
+  badge.classList.toggle('amber', running > 0 && failed === 0);
+}
+
+function setOutboxFilter(f, el) {
+  outboxFilter = f;
+  document.querySelectorAll('.filter-tabs .filter-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderOutbox();
+}
+
+function renderOutbox() {
+  const search = (document.getElementById('outbox-search').value || '').toLowerCase();
+  const el = document.getElementById('outbox-list');
+  if (allJobs.length === 0) {
+    el.innerHTML = '<div class="empty-state" style="padding:40px"><p>No campaigns yet.</p></div>';
+    return;
+  }
+
+  let emails = [];
+  allJobs.forEach(job => {
+    job.emails.forEach(e => {
+      emails.push({ ...e, jobCampaign: job.campaign, jobId: job.id });
+    });
+  });
+
+  if (outboxFilter !== 'all') emails = emails.filter(e => e.status === outboxFilter);
+  if (search) emails = emails.filter(e =>
+    e.recipient.toLowerCase().includes(search) ||
+    e.jobCampaign.toLowerCase().includes(search) ||
+    (e.account || '').toLowerCase().includes(search)
+  );
+
+  if (emails.length === 0) {
+    el.innerHTML = '<div class="empty-state" style="padding:40px"><p>No emails match.</p></div>';
+    return;
+  }
+
+  el.innerHTML = `<table class="data-table">
+    <thead><tr><th>Recipient</th><th>Account</th><th>Subject</th><th>Status</th><th>Time</th></tr></thead>
+    <tbody>${emails.map((e, i) => `
+      <tr onclick="toggleOutboxDetail(${i})" style="cursor:pointer">
+        <td class="mono">${escHtml(e.recipient)}</td>
+        <td class="text-muted text-xs mono">${escHtml(e.account || '')}</td>
+        <td>${escHtml(e.jobCampaign)}</td>
+        <td>${statusBadge(e.status)}</td>
+        <td class="text-muted text-xs mono">${e.timestamp ? fmtDate(e.timestamp) : '—'}</td>
+      </tr>
+      <tr id="outbox-detail-${i}" class="hidden"><td colspan="5">
+        <div class="outbox-detail">
+          <table><tr><td>Recipient</td><td>${escHtml(e.recipient)}</td></tr>
+          <tr><td>Account</td><td>${escHtml(e.account || '—')}</td></tr>
+          <tr><td>Campaign</td><td>${escHtml(e.jobCampaign)}</td></tr>
+          <tr><td>Status</td><td>${statusBadge(e.status)}</td></tr>
+          ${e.error ? `<tr><td>Error</td><td class="error-text">${escHtml(e.error)}</td></tr>` : ''}
+          <tr><td>Time</td><td>${e.timestamp ? fmtDate(e.timestamp) : '—'}</td></tr>
+          </table>
+        </div>
+      </td></tr>
+    `).join('')}</tbody>
+  </table>`;
+}
+
+function toggleOutboxDetail(i) {
+  const row = document.getElementById(`outbox-detail-${i}`);
+  if (row) row.classList.toggle('hidden');
+}
+
+// ===== RECIPIENTS =====
+function renderRecipients() {
+  const search = (document.getElementById('recipient-search').value || '').toLowerCase();
+  let list = recipients;
+  if (recipientFilter !== 'all') list = list.filter(r => r.status === recipientFilter);
+  if (search) list = list.filter(r => r.email.toLowerCase().includes(search) || (r.name || '').toLowerCase().includes(search));
+  const tbody = document.getElementById('recipient-tbody');
+  if (list.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--text3)">No recipients. Import or add one.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = list.map(r => `
+    <tr class="recipient-row">
+      <td>${escHtml(r.email)}</td>
+      <td>${escHtml(r.name || '—')}</td>
+      <td>${r.status === 'unsubscribed' ? '<span class="badge badge-gray">Unsubscribed</span>' : '<span class="badge badge-green">Active</span>'}</td>
+      <td class="text-muted text-xs mono">${fmtDate(r.added)}</td>
+      <td>
+        ${r.status === 'active'
+          ? `<button class="btn btn-ghost btn-sm" onclick="toggleRecipientStatus('${r.id}','unsubscribed')">Unsub</button>`
+          : `<button class="btn btn-ghost btn-sm" onclick="toggleRecipientStatus('${r.id}','active')">Reactivate</button>`
+        }
+        <button class="btn btn-danger btn-sm" onclick="removeRecipient('${r.id}')">✕</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function setRecipientFilter(f, el) {
+  recipientFilter = f;
+  document.querySelectorAll('#page-recipients .filter-tabs .filter-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderRecipients();
+}
+
+function openAddRecipient() { openModal('modal-add-recipient'); }
+
+function addRecipient() {
+  const email = document.getElementById('new-rec-email').value.trim();
+  const name = document.getElementById('new-rec-name').value.trim();
+  if (!email || !email.includes('@')) { toast('Valid email required.', 'error'); return; }
+  if (recipients.find(r => r.email === email)) { toast('Already exists.', 'error'); return; }
+  recipients.push({ id: Date.now().toString(), email, name, status: 'active', added: new Date().toISOString() });
+  saveRecipients();
+  closeModal('modal-add-recipient');
+  renderRecipients();
+  toast('Recipient added.', 'success');
+}
+
+function toggleRecipientStatus(id, status) {
+  const r = recipients.find(r => r.id === id);
+  if (r) { r.status = status; saveRecipients(); renderRecipients(); }
+}
+
+function removeRecipient(id) {
+  recipients = recipients.filter(r => r.id !== id);
+  saveRecipients();
+  renderRecipients();
+}
+
+function openRecipientImport() { openModal('modal-import'); }
+
+function handleCsvImport(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const text = e.target.result;
+    const lines = text.split('\n').slice(1);
+    const emails = lines.map(l => l.split(',')[0].trim().replace(/^"|"$/g, '')).filter(e => e.includes('@'));
+    document.getElementById('import-text').value = emails.join('\n');
+  };
+  reader.readAsText(file);
+}
+
+function importRecipients() {
+  const text = document.getElementById('import-text').value;
+  const emails = text.split(/[\n,;]+/).map(s => s.trim()).filter(s => s.includes('@'));
+  let added = 0;
+  emails.forEach(email => {
+    if (!recipients.find(r => r.email === email)) {
+      recipients.push({ id: Date.now().toString() + Math.random(), email, name: '', status: 'active', added: new Date().toISOString() });
+      added++;
+    }
+  });
+  saveRecipients();
+  closeModal('modal-import');
+  renderRecipients();
+  toast(`Imported ${added} recipients.`, 'success');
+}
+
+// ===== ACTIVITY =====
+async function loadActivity() {
+  try {
+    const r = await fetch('/api/activity');
+    const log = await r.json();
+    const el = document.getElementById('activity-list');
+    if (log.length === 0) {
+      el.innerHTML = '<div class="empty-state"><p>No activity yet.</p></div>';
+      return;
+    }
+    el.innerHTML = log.map(a => `
+      <div class="activity-item">
+        <div class="activity-dot ${a.type}"></div>
+        <div>
+          <div class="activity-msg">${escHtml(a.message)}</div>
+          <div class="activity-time">${fmtDate(a.timestamp)}</div>
+        </div>
+      </div>
+    `).join('');
+  } catch { /* ignore */ }
+}
+
+// ===== UTILS =====
+function escHtml(str) {
+  return (str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function fmtDate(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return d.toLocaleDateString() + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function fmtBytes(b) {
+  if (b < 1024) return b + 'B';
+  if (b < 1048576) return (b / 1024).toFixed(1) + 'KB';
+  return (b / 1048576).toFixed(1) + 'MB';
+}
+
+function statusBadge(status) {
+  const map = {
+    sent: 'badge-green', failed: 'badge-red', sending: 'badge-blue',
+    queued: 'badge-gray', completed: 'badge-green', running: 'badge-blue',
+    cancelled: 'badge-gray', scheduled: 'badge-amber'
+  };
+  return `<span class="badge ${map[status] || 'badge-gray'}">${status}</span>`;
+}
+
+function stringToColor(str) {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
+  const hue = Math.abs(hash) % 360;
+  return `hsl(${hue},40%,25%)`;
+}
+
+// ===== INIT =====
+loadAccountPasswords();
+loadJobs();
+refreshDashboard();
+setProviderPreset();
+
+// Auto-refresh outbox if jobs running
+setInterval(() => {
+  if (allJobs.some(j => j.status === 'running')) loadJobs();
+}, 3000);
+</script>
+</body>
+</html>
